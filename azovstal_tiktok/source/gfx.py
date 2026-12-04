@@ -392,7 +392,7 @@ def bare_tree(d, s, x, gy, h, rng, depth=5):
 
 
 # ---------------------------------------------------------------- survivor figure
-def figure_mask(height, pose='stand', phase=0.0, ss_=3, facing=1):
+def figure_mask(height, pose='stand', phase=0.0, ss_=3, facing=1, helmet=False):
     """returns float mask (h,w) and foot anchor (x,y) in mask px. Seen from behind (stand/walk) or profile (sit)."""
     Hh = height
     Wd = int(Hh * 0.75)
@@ -446,14 +446,27 @@ def figure_mask(height, pose='stand', phase=0.0, ss_=3, facing=1):
         for side, ph in ((-1, -sw), (1, sw)):
             limb(side * 0.13, 0.19 + y0, side * 0.15 + ph * 0.012, 0.36 + y0, 0.055, 0.048)
             limb(side * 0.15 + ph * 0.012, 0.36 + y0, side * 0.14 + ph * 0.03, 0.52 + y0, 0.048, 0.04)
-        # backpack
-        poly([(-0.105, 0.18 + y0), (0.105, 0.18 + y0), (0.115, 0.46 + y0), (0.1, 0.49 + y0), (-0.1, 0.49 + y0), (-0.115, 0.46 + y0)])
-        ell(0, 0.17 + y0, 0.115, 0.032)   # bedroll
-        poly([(-0.07, 0.36 + y0), (0.07, 0.36 + y0), (0.075, 0.47 + y0), (-0.075, 0.47 + y0)])
-        # neck + hood
-        poly([(-0.04, 0.17 + y0), (0.04, 0.17 + y0), (0.035, 0.12 + y0), (-0.035, 0.12 + y0)])
-        ell(0, 0.08 + y0, 0.058, 0.07)
-        poly([(-0.052, 0.06 + y0), (0.0, -0.005 + y0), (0.05, 0.06 + y0)])
+        if helmet:
+            # plate carrier + small assault pack + belt pouches
+            poly([(-0.14, 0.18 + y0), (0.14, 0.18 + y0), (0.135, 0.43 + y0), (-0.135, 0.43 + y0)])
+            poly([(-0.085, 0.2 + y0), (0.085, 0.2 + y0), (0.09, 0.4 + y0), (-0.09, 0.4 + y0)])
+            for px in (-0.1, -0.035, 0.035, 0.1):
+                poly([(px - 0.028, 0.45 + y0), (px + 0.028, 0.45 + y0), (px + 0.026, 0.53 + y0), (px - 0.026, 0.53 + y0)])
+            poly([(-0.04, 0.17 + y0), (0.04, 0.17 + y0), (0.035, 0.12 + y0), (-0.035, 0.12 + y0)])
+            ell(0, 0.095 + y0, 0.05, 0.058)
+            ell(0, 0.062 + y0, 0.074, 0.058)       # helmet dome
+            poly([(-0.08, 0.075 + y0), (0.08, 0.075 + y0), (0.07, 0.1 + y0), (-0.07, 0.1 + y0)])
+            ell(-0.07, 0.1 + y0, 0.02, 0.026)       # headset cups
+            ell(0.07, 0.1 + y0, 0.02, 0.026)
+        else:
+            # backpack
+            poly([(-0.105, 0.18 + y0), (0.105, 0.18 + y0), (0.115, 0.46 + y0), (0.1, 0.49 + y0), (-0.1, 0.49 + y0), (-0.115, 0.46 + y0)])
+            ell(0, 0.17 + y0, 0.115, 0.032)   # bedroll
+            poly([(-0.07, 0.36 + y0), (0.07, 0.36 + y0), (0.075, 0.47 + y0), (-0.075, 0.47 + y0)])
+            # neck + hood
+            poly([(-0.04, 0.17 + y0), (0.04, 0.17 + y0), (0.035, 0.12 + y0), (-0.035, 0.12 + y0)])
+            ell(0, 0.08 + y0, 0.058, 0.07)
+            poly([(-0.052, 0.06 + y0), (0.0, -0.005 + y0), (0.05, 0.06 + y0)])
         # rifle slung across the back, barrel over right shoulder
         limb(-0.12, 0.6 + y0, 0.15, -0.03 + y0, 0.026, 0.016)
         limb(-0.06, 0.47 + y0, -0.03, 0.43 + y0, 0.05, 0.05)  # mag / stock bulk

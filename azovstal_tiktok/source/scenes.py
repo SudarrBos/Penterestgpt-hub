@@ -230,7 +230,7 @@ class SceneForest:
         f = compose(self.layers, 1.03, pan * t, 0)
         f = apply_fog(f, self.fog, t, 40, vprofile(1230, 240, 0.5, 0.04))
         if walk:
-            m, foot = figure_mask(fig_h, 'walk', phase=t * 0.95)
+            m, foot = figure_mask(fig_h, 'walk', phase=t * 0.95, helmet=getattr(self, 'helmet', False))
             # walker seen from behind/side moving across
             x = int(fig_x0 + fig_speed * t - foot[0])
             y = int(fig_y - foot[1])
@@ -497,6 +497,44 @@ class SceneDev:
                         d.rectangle([x - 40, y - 36, x + 40, y + 36], outline=S, width=2)
             # shackle
             L([(cx - 90, cy - 300), (cx - 90, cy - 400)] + [(cx + 90 * math.cos(math.pi - a / 20 * math.pi), cy - 400 - 90 * math.sin(a / 20 * math.pi)) for a in range(21)] + [(cx + 90, cy - 300)], S, 6)
+        elif kind == 'code':
+            rr = np.random.default_rng(5)
+            palette = [(110, 116, 124), (217, 221, 224), (197, 30, 50), (150, 156, 164)]
+            x0, y0 = 150, 650
+            d.rectangle([x0 - 30, y0 - 50, x0 + 810, y0 + 640], outline=(70, 75, 82), width=2)
+            for k in range(3):
+                d.ellipse([x0 - 10 + k * 26, y0 - 36, x0 + 6 + k * 26, y0 - 20], outline=(110, 116, 124), width=2)
+            nlines = 15
+            shown = lt * 9
+            for i in range(nlines):
+                if i > shown:
+                    break
+                y = y0 + i * 40
+                d.text((x0, y - 6), f"{i + 1:02d}", fill=(70, 75, 82), font=font('mono', 22))
+                x = x0 + 70 + int(rr.integers(0, 4)) * 36
+                for j in range(int(rr.integers(2, 6))):
+                    w = int(rr.integers(30, 150))
+                    col = palette[int(rr.integers(0, 4))] if j else palette[3]
+                    frac = min(1.0, shown - i) if i == int(shown) else 1.0
+                    d.rectangle([x, y, x + int(w * frac), y + 14], fill=col)
+                    x += w + 16
+            cy_ = y0 + min(nlines - 1, int(shown)) * 40
+            if int(t * 3) % 2 == 0:
+                d.rectangle([x0 + 70, cy_ + 20, x0 + 82, cy_ + 34], fill=C)
+        elif kind == 'progress':
+            bx0, bx1, by = 160, 920, 960
+            d.rectangle([bx0, by - 28, bx1, by + 28], outline=S, width=3)
+            fillw = int((bx1 - bx0 - 12) * (0.35 + 0.25 * ss(0, 1.6, lt)))
+            d.rectangle([bx0 + 6, by - 22, bx0 + 6 + fillw, by + 22], fill=C)
+            for k in range(-2, 30):
+                xx = bx0 + 6 + k * 40 + int(lt * 60) % 40
+                if bx0 + 6 <= xx <= bx0 + fillw - 20:
+                    d.line([(xx, by + 22), (xx + 20, by - 22)], fill=(225, 60, 80), width=6)
+            for i, lab in enumerate(['ІДЕЯ', 'ПРОТОТИП', 'РОЗРОБКА', 'ТЕСТИ', 'ВІДКРИТТЯ']):
+                x = bx0 + i * (bx1 - bx0) / 4
+                d.line([(x, by + 50), (x, by + 70)], fill=S, width=2)
+                f_ = font('inter', 24, 'Medium')
+                d.text((x - f_.getlength(lab) / 2, by + 82), lab, fill=(217, 221, 224) if i <= 2 else (110, 116, 124), font=f_)
         elif kind == 'econ':
             vals = [0.45, 0.62, 0.5, 0.7, 0.58, 0.66, 0.6]
             for i, v in enumerate(vals):
@@ -526,3 +564,10 @@ class SceneCommunity:
         f = self.ind.render(t + 3, pan_speed=-12, zoom0=1.1)
         f = f * 0.38 + GRAPHITE * 0.62
         return f
+
+
+class SceneSoldier(SceneA):
+    def __init__(self):
+        super().__init__()
+        self.fig, foot = figure_mask(460, 'stand', helmet=True)
+        self.fig_xy = (int(W / 2 - foot[0]), int(1400 - foot[1]))
