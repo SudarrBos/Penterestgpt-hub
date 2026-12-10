@@ -144,9 +144,24 @@ def T(txt, size, col=WHITE, fnt='oswald', var='Bold', tracking=4):
     return text_img(txt, fnt, size, var, tracking, col)
 
 
+# TikTok safe zone (video px): sides get cropped on tall phones, right column = buttons, bottom = description
+SL, SR_TOP, SR_LOW, Y_ICONS = 80, 1000, 880, 900
+
+
+def fit(im, cx, cy, extra=1.0):
+    sr = SR_TOP if cy < Y_ICONS else SR_LOW
+    mw = 2 * min(cx - SL, sr - cx) * extra
+    if im.width - 56 > mw > 0:
+        k = mw / (im.width - 56)
+        src = im
+        im = cache(('fit', id(src), int(mw)), lambda: src.resize((max(1, int(src.width * k)), max(1, int(src.height * k))), Image.LANCZOS))
+    return im
+
+
 def title(f, im, cx, cy, t, t0, t1=None, rise=26, shadow=0.75, mode='rise', dur=0.32):
     if t < t0:
         return f
+    im = fit(im, cx, cy)
     u = t - t0
     a = eo(u / dur)
     if t1 is not None:
@@ -166,6 +181,7 @@ def mask_reveal(f, im, cx, cy, t, t0, dur=0.45, t1=None, shadow=0.6):
     """wipe left->right with a bright leading edge"""
     if t < t0:
         return f
+    im = fit(im, cx, cy)
     u = eo((t - t0) / dur)
     out = 1 - ss(t1 - 0.2, t1, t) if t1 else 1.0
     if out <= 0:
@@ -338,8 +354,8 @@ def comment_card(name, lines, av):
     return cache(('cc', name), mk)
 
 
-COMMENTS = [(T_HEAR + 0.25, 'SaLDiK', ['діскорд вже є в вас?', 'хочу зайти'], 'S', 320, 700, -3),
-            (T_HEAR + 0.65, 'Андрей', ['дай дис канала'], 'А', 750, 850, 3)]
+COMMENTS = [(T_HEAR + 0.25, 'SaLDiK', ['діскорд вже є в вас?', 'хочу зайти'], 'S', 330, 740, -3),
+            (T_HEAR + 0.65, 'Андрей', ['дай дис канала'], 'А', 680, 880, 3)]
 
 
 # ------------------------------------------------------------------ Discord screenshots (real)
@@ -532,7 +548,7 @@ UIB = [
     (wt('стежити') - 0.12, 'РОЗРОБКА', '# новини · оновлення · щоденник-розробки', 'side1', 2080, [2024, 2140, 2256]),
     (wt('пропонувати') - 0.12, 'ПРОПОЗИЦІЇ', '# пропозиції', 'forum', 900, []),
 ]
-PW, PH, PCY = 900, 760, 860
+PW, PH, PCY, PCX = 760, 670, 820, 505
 
 
 def ui_panel(t):
@@ -576,41 +592,41 @@ def ui_panel(t):
 # ------------------------------------------------------------------ scenes
 def scene_hook(t):
     f = grad_bg(GOLDF, 600, 0.10, REDF, 1700, 0.0).copy()
-    f = glow_disc(f, 790, 760, 300, GOLDF, 0.10 * eo(t / 0.8))
+    f = glow_disc(f, 680, 830, 260, GOLDF, 0.10 * eo(t / 0.8))
     f = dust(f, t, 70, 2, 0.3)
     # golden role card (concept) next to the character
     ta = wt('ексклюзивну') - 0.15
     if t >= 0.05:
         p = eob((t - 0.05) / 0.55)
-        b = gold_ring_badge(170)
-        f = over(f, persp(b, 18 * math.sin(t * 1.3)), 790, 760 + 6 * math.sin(t * 2), min(1, t / 0.2), scale=0.4 + 0.6 * p, shadow=0.8)
-        f = title(f, metal_text("FOUNDER'S ERA", 64, 'inter', 'Bold', 6, tint=GTINT), 790, 990, t, 0.35, rise=14, shadow=0.7)
-        f = title(f, T('КОНЦЕПЦІЯ РОЛІ', 20, (170, 175, 182), 'inter', 'Bold', 5), 790, 1040, t, 0.6, rise=6, shadow=0.3)
+        b = gold_ring_badge(140)
+        f = over(f, persp(b, 18 * math.sin(t * 1.3)), 680, 820 + 6 * math.sin(t * 2), min(1, t / 0.2), scale=0.4 + 0.6 * p, shadow=0.8)
+        f = title(f, metal_text("FOUNDER'S ERA", 64, 'inter', 'Bold', 6, tint=GTINT), 670, 1015, t, 0.35, rise=14, shadow=0.7)
+        f = title(f, T('КОНЦЕПЦІЯ РОЛІ', 20, (170, 175, 182), 'inter', 'Bold', 5), 670, 1062, t, 0.6, rise=6, shadow=0.3)
     # quick cinematic zoom-in on the character
     z = 1.22 - 0.22 * eo(t / 0.6) + 0.05 * ease(t / 5)
-    f = hero(f, t, [(0, 'smug'), (T_ASK - 0.05, 'confused')], 330, 960, 0.0, T_HEAR + 0.01, enter='cut', zoom=z, focus=0.25, bottom=H + 10)
-    f = title(f, T('ЕКСКЛЮЗИВНА', 148, WHITE, tracking=6), 540, 230, t, 0.1, mode='rise')
-    f = title(f, metal_text('РОЛЬ', 200, tracking=12, tint=GTINT), 540, 400, t, ta, mode='slam')
-    f = title(f, pill('ТІЛЬКИ ДО ВІДКРИТТЯ СЕРВЕРА', 34, (16, 18, 22, 215), WHITE, RED + (255,), 'oswald', 'Bold', 4, 30), 540, 545, t, wt('відкриття') - 0.1, rise=12)
+    f = hero(f, t, [(0, 'smug'), (T_ASK - 0.05, 'confused')], 300, 860, 0.0, T_HEAR + 0.01, enter='cut', zoom=z, focus=0.25, bottom=H - 40)
+    f = title(f, T('ЕКСКЛЮЗИВНА', 128, WHITE, tracking=4), 540, 310, t, 0.1, mode='rise')
+    f = title(f, metal_text('РОЛЬ', 170, tracking=12, tint=GTINT), 540, 460, t, ta, mode='slam')
+    f = title(f, pill('ТІЛЬКИ ДО ВІДКРИТТЯ СЕРВЕРА', 34, (16, 18, 22, 215), WHITE, RED + (255,), 'oswald', 'Bold', 4, 30), 540, 600, t, wt('відкриття') - 0.1, rise=12)
     if t >= T_ASK:
         u = t - T_ASK
-        f = title(f, T('СЛУХАЙ УВАЖНО', 52, RED, 'oswald', 'Bold', 6), 770, 1100, t, wt('слухай') - 0.05, mode='pop')
+        f = title(f, T('СЛУХАЙ УВАЖНО', 46, RED, 'oswald', 'Bold', 5), 660, 1125, t, wt('слухай') - 0.05, mode='pop')
     return f
 
 
 def scene_hear(t):
     f = grad_bg(REDF, 1650, 0.24).copy()
     f = dust(f, t, 70, 3, 0.3)
-    f = hero(f, t, [(T_HEAR, 'laugh')], 560, 940, T_HEAR, T_OPEN0 + 0.01, enter='bottom', focus=0.26, zoom=1.0 + 0.04 * ease((t - T_HEAR) / 3), bottom=H + 10)
+    f = hero(f, t, [(T_HEAR, 'laugh')], 520, 860, T_HEAR, T_OPEN0 + 0.01, enter='bottom', focus=0.26, zoom=1.0 + 0.04 * ease((t - T_HEAR) / 3), bottom=H + 10)
     for ta, name, lines, av, cx, cy, rot in COMMENTS:
         if t < ta:
             continue
         p = eob((t - ta) / 0.35)
         o = 1 - ss(T_OPEN0 - 0.2, T_OPEN0, t)
         f = over(f, comment_card(name, lines, av), cx + 8 * math.sin(t * 1.3 + cx), cy + (1 - p) * 60, min(1, (t - ta) / 0.15) * o, scale=0.75 + 0.25 * p, shadow=0.8)
-    f = title(f, T('КОМЕНТАРІ ПІД НАШИМ TIKTOK', 24, (150, 155, 165), 'inter', 'Bold', 4), 540, 600, t, T_HEAR + 0.25, T_OPEN0, rise=0, shadow=0.4)
-    f = title(f, T('ВИ ПРОСИЛИ.', 150, WHITE, tracking=6), 540, 240, t, wt('просили') - 0.08, mode='rise')
-    f = title(f, T('МИ ПОЧУЛИ.', 150, RED, tracking=6), 540, 410, t, wt('почули') - 0.08, mode='slam')
+    f = title(f, T('КОМЕНТАРІ ПІД НАШИМ TIKTOK', 24, (150, 155, 165), 'inter', 'Bold', 4), 540, 620, t, T_HEAR + 0.25, T_OPEN0, rise=0, shadow=0.4)
+    f = title(f, T('ВИ ПРОСИЛИ.', 128, WHITE, tracking=6), 540, 300, t, wt('просили') - 0.08, mode='rise')
+    f = title(f, T('МИ ПОЧУЛИ.', 128, RED, tracking=6), 540, 450, t, wt('почули') - 0.08, mode='slam')
     return f
 
 
@@ -627,31 +643,31 @@ def scene_open(t):
     u = t - T_OPEN0
     f = over(f, sb, 540, 1100 - 140 * eo(u / 2.5), 0.16 + 0.10 * drop)
     f = dust(f, t, 100, 5, 0.25 + 0.2 * drop, up=1.6)
-    ly = 640 if not drop else 640 - 120 * eo((t - T_OPEN) / 0.35)
+    ly = 660 if not drop else 660 - 110 * eo((t - T_OPEN) / 0.35)
     td = wt('Discord', T_OPEN0)
     p = eo((t - T_OPEN0 - 0.1) / 0.5)
-    f = glow_disc(f, 330, ly, 180, REDF, 0.22 * p)
-    f = over(f, a_logo(240), 330 - (1 - p) * 200, ly, p, blur=(1 - p) * 10, shadow=0.7)
+    f = glow_disc(f, 350, ly, 160, REDF, 0.22 * p)
+    f = over(f, a_logo(210), 350 - (1 - p) * 200, ly, p, blur=(1 - p) * 10, shadow=0.7)
     if t >= td - 0.1:
         q = eo((t - td + 0.1) / 0.45)
-        f = glow_disc(f, 750, ly, 190, BLUF, (0.3 + 0.35 * drop) * q)
-        f = over(f, dc_badge(240), 750 + (1 - q) * 200, ly, q, blur=(1 - q) * 10, shadow=0.7)
-        f = over(f, T('×', 90, SILVER, 'inter', 'Bold', 0), 540, ly - 6, q * 0.8)
+        f = glow_disc(f, 730, ly, 170, BLUF, (0.3 + 0.35 * drop) * q)
+        f = over(f, dc_badge(210), 730 + (1 - q) * 200, ly, q, blur=(1 - q) * 10, shadow=0.7)
+        f = over(f, T('×', 80, SILVER, 'inter', 'Bold', 0), 540, ly - 6, q * 0.8)
     if not drop:
-        f = mask_reveal(f, T('OFFICIAL · AZOVSTAL DAYZ', 52, WHITE, 'inter', 'Bold', 12), 540, 1000, t, wt('AZOVSTAL', T_OPEN0) - 0.05, 0.5)
+        f = mask_reveal(f, T('OFFICIAL · AZOVSTAL DAYZ', 44, WHITE, 'inter', 'Bold', 10), 540, 960, t, wt('AZOVSTAL', T_OPEN0) - 0.05, 0.5)
     else:
         uu = t - T_OPEN
         f = burst(f, t, T_OPEN, 540, 950, 90, 11)
-        f = over(f, metal_text('DISCORD', 230, tracking=10), 540, 830, min(1, uu / 0.05), scale=1 + 0.45 * (1 - eo(uu / 0.18)), shadow=0.85)
+        f = over(f, fit(metal_text('DISCORD', 200, tracking=10), 540, 820), 540, 820, min(1, uu / 0.05), scale=1 + 0.45 * (1 - eo(uu / 0.18)), shadow=0.85)
         u2 = uu - 0.12
         if u2 > 0:
-            f = over(f, T('ВЖЕ ВІДКРИТО', 150, RED, tracking=8), 540, 1030, min(1, u2 / 0.05), scale=1 + 0.45 * (1 - eo(u2 / 0.18)), shadow=0.85)
-            w = int(700 * eo(u2 / 0.4)); f = bar(f, 540 - w // 2, 1125, w, 5, WHITE, 0.5)
+            f = over(f, fit(T('ВЖЕ ВІДКРИТО', 120, RED, tracking=6), 540, 1000), 540, 1000, min(1, u2 / 0.05), scale=1 + 0.45 * (1 - eo(u2 / 0.18)), shadow=0.85)
+            w = int(600 * eo(u2 / 0.4)); f = bar(f, 540 - w // 2, 1085, w, 5, WHITE, 0.5)
         sw = (t - T_OPEN - 0.3) / 0.6
         if 0 < sw < 1:
-            yy, xx = np.mgrid[710:950, 80:1000].astype(np.float32)
-            pos = (xx - 80 + 0.4 * (yy - 710)) / 1000
-            f[710:950, 80:1000] += np.exp(-((pos - sw * 1.3 + 0.15) / 0.04) ** 2)[..., None] * 0.18
+            yy, xx = np.mgrid[700:930, 120:960].astype(np.float32)
+            pos = (xx - 120 + 0.4 * (yy - 700)) / 1000
+            f[700:930, 120:960] += np.exp(-((pos - sw * 1.3 + 0.15) / 0.04) ** 2)[..., None] * 0.18
     return f
 
 
@@ -665,22 +681,22 @@ def scene_ui(t):
     pan, _ = ui_panel(t)
     sw = 1 - eo((t - tb) / 0.3) if k > 0 and UIB[k - 1][3] != key else 0  # source switch kick
     out = ss(T_ROLE - 0.3, T_ROLE, t)
-    f = over(f, persp(pan, 6 * (1 - pin) + 1.4 * math.sin(t * 0.8) + 8 * sw, -2.0), 540 - out * 300, PCY + (1 - pin) * 120 + sw * 40, pin * (1 - out), shadow=0.9)
-    hs = 150 if len(head) < 10 else 132
-    f = title(f, T(head, hs, WHITE, tracking=6), 540, 255, t, tb, nxt, mode='pop' if k % 2 else 'rise')
+    f = over(f, persp(pan, 6 * (1 - pin) + 1.4 * math.sin(t * 0.8) + 8 * sw, -2.0), PCX - out * 300, PCY + (1 - pin) * 120 + sw * 40, pin * (1 - out), shadow=0.9)
+    hs = 128 if len(head) < 10 else 112
+    f = title(f, T(head, hs, WHITE, tracking=5), 540, 300, t, tb, nxt, mode='pop' if k % 2 else 'rise')
     if t > tb:
         w = int(200 * eo((t - tb - 0.1) / 0.35))
-        f = bar(f, 540 - w // 2, 255 + hs * 0.55, w, 8, RED, 1 - ss(nxt - 0.18, nxt, t))
-    f = title(f, pill(tag, 26, (16, 18, 22, 215), WHITE, RED + (255,)), 540, 405, t, tb + 0.12, nxt, rise=10)
+        f = bar(f, 540 - w // 2, 300 + hs * 0.55, w, 8, RED, 1 - ss(nxt - 0.18, nxt, t))
+    f = title(f, pill(tag, 26, (16, 18, 22, 215), WHITE, RED + (255,)), 540, 430, t, tb + 0.12, nxt, rise=10)
     poses = [(T_UI, 'doubt'), (UIB[2][0], 'skeptic'), (UIB[3][0], 'doubt')]
-    f = hero(f, t, poses, 770, 560, T_UI + 0.15, T_ROLE, enter='right', focus=0.28, bottom=H + 40)
+    f = hero(f, t, poses, 760, 470, T_UI + 0.15, T_ROLE, enter='right', focus=0.28, bottom=H - 60)
     return f
 
 
 def scene_role(t):
     u = t - T_ROLE
     f = grad_bg(GOLDF, 650, 0.16).copy()
-    f = gold_rays(f, t, 540, 560, 0.10 * ss(T_ROLE, T_ROLE + 1.0, t))
+    f = gold_rays(f, t, 540, 590, 0.10 * ss(T_ROLE, T_ROLE + 1.0, t))
     f = gold_dust(f, t, 0.5)
     if u < 0.3:
         f = f * ease(u / 0.3)
@@ -689,26 +705,26 @@ def scene_role(t):
     if t >= tr:
         v = t - tr
         p = eob(v / 0.7)
-        f = glow_disc(f, 540, 560, 260, GOLDF, 0.25 * min(1, v / 0.3) + 0.5 * math.exp(-v * 4))
-        f = burst(f, t, tr + 0.15, 540, 560, 80, 23, col=(1.0, 0.85, 0.5))
-        b = gold_ring_badge(200)
-        f = over(f, persp(b, 25 * (1 - eo(v / 1.2)) + 6 * math.sin(t * 1.1)), 540, 560 + 8 * math.sin(t * 1.6), min(1, v / 0.15), scale=0.3 + 0.7 * p, shadow=0.85)
+        f = glow_disc(f, 540, 590, 230, GOLDF, 0.25 * min(1, v / 0.3) + 0.5 * math.exp(-v * 4))
+        f = burst(f, t, tr + 0.15, 540, 590, 80, 23, col=(1.0, 0.85, 0.5))
+        b = gold_ring_badge(175)
+        f = over(f, persp(b, 25 * (1 - eo(v / 1.2)) + 6 * math.sin(t * 1.1)), 540, 590 + 8 * math.sin(t * 1.6), min(1, v / 0.15), scale=0.3 + 0.7 * p, shadow=0.85)
         # shine sweep over badge every 2.6 s
         sw = ((v - 0.6) % 2.6) / 0.7
         if v > 0.6 and sw < 1:
-            yy, xx = np.mgrid[330:790, 300:780].astype(np.float32)
-            pos = (xx - 300 + 0.5 * (yy - 330)) / 700
-            f[330:790, 300:780] += np.exp(-((pos - sw * 1.3 + 0.15) / 0.035) ** 2)[..., None] * 0.16 * GOLDF / GOLDF.max()
-    f = title(f, metal_text("FOUNDER'S ERA", 122, tracking=6, tint=GTINT), 540, 850, t, tr + 0.35, mode='slam')
-    f = title(f, pill('КОНЦЕПЦІЯ РОЛІ · ВИГЛЯД МОЖЕ ЗМІНИТИСЯ', 22, (16, 18, 22, 200), (200, 205, 212), (255, 255, 255, 70)), 540, 225, t, tr + 0.5, rise=8, shadow=0.3)
+            yy, xx = np.mgrid[390:790, 340:740].astype(np.float32)
+            pos = (xx - 340 + 0.5 * (yy - 390)) / 600
+            f[390:790, 340:740] += np.exp(-((pos - sw * 1.3 + 0.15) / 0.035) ** 2)[..., None] * 0.16 * GOLDF / GOLDF.max()
+    f = title(f, metal_text("FOUNDER'S ERA", 104, tracking=5, tint=GTINT), 540, 860, t, tr + 0.35, mode='slam')
+    f = title(f, pill('КОНЦЕПЦІЯ РОЛІ · ВИГЛЯД МОЖЕ ЗМІНИТИСЯ', 22, (16, 18, 22, 200), (200, 205, 212), (255, 255, 255, 70)), 540, 290, t, tr + 0.5, rise=8, shadow=0.3)
     seq = [('ЛИШЕ ДО ВІДКРИТТЯ СЕРВЕРА', wt('приєднається') - 0.1), ('ЕКСКЛЮЗИВНА РОЛЬ', wt('ексклюзивну', T_ROLE) - 0.1), ('БУВ З НАМИ З ПОЧАТКУ', wt('були') - 0.1)]
     for i, (txt, ts) in enumerate(seq):
         te = seq[i + 1][1] if i + 1 < len(seq) else T_SUP
         col = WHITE if i != 1 else GOLD
-        f = title(f, T(txt, 78 if len(txt) < 20 else 64, col, tracking=6 if len(txt) < 20 else 3), 540, 990, t, ts, te, mode='rise')
-    f = title(f, role_chip(), 540, 1110, t, wt('отримають') - 0.05, mode='pop', shadow=0.7)
-    f = title(f, T('БЕЗКОШТОВНО · БЕЗ ДОНАТІВ · БЕЗ ІГРОВИХ ПЕРЕВАГ', 25, (190, 195, 202), 'inter', 'Bold', 4), 540, 1200, t, wt('отримають') + 0.4, rise=8, shadow=0.4)
-    f = hero(f, t, [(T_ROLE, 'smug')], 250, 560, T_ROLE + 0.3, T_SUP, enter='left', focus=0.28, bottom=H + 40)
+        f = title(f, T(txt, 70 if len(txt) < 20 else 56, col, tracking=5 if len(txt) < 20 else 3), 520, 985, t, ts, te, mode='rise')
+    f = title(f, role_chip(), 520, 1095, t, wt('отримають') - 0.05, mode='pop', shadow=0.7)
+    f = title(f, T('БЕЗКОШТОВНО · БЕЗ ДОНАТІВ · БЕЗ ІГРОВИХ ПЕРЕВАГ', 22, (190, 195, 202), 'inter', 'Bold', 3), 520, 1180, t, wt('отримають') + 0.4, rise=8, shadow=0.4)
+    f = hero(f, t, [(T_ROLE, 'smug')], 230, 470, T_ROLE + 0.3, T_SUP, enter='left', focus=0.28, bottom=H - 60)
     return f
 
 
@@ -718,18 +734,18 @@ def scene_sup(t):
     f = dust(f, t, 40, 9, 0.18, up=0.5)
     if u < 0.35:
         f = f * ease(u / 0.35)
-    f = title(f, T('ПІДТРИМКА ПРОЄКТУ', 98, WHITE, tracking=5), 540, 225, t, T_SUP + 0.1)
+    f = title(f, T('ПІДТРИМКА ПРОЄКТУ', 86, WHITE, tracking=4), 540, 300, t, T_SUP + 0.1)
     tv = wt('виключно') - 0.1
-    f = title(f, T('ВИКЛЮЧНО ДОБРОВІЛЬНО', 74, RED, tracking=8), 540, 350, t, tv, mode='pop')
+    f = title(f, T('ВИКЛЮЧНО ДОБРОВІЛЬНО', 62, RED, tracking=6), 540, 410, t, tv, mode='pop')
     p = eo((u - 0.2) / 0.6)
-    card = jcard('support', (62, 45, 495, 352), 820)
-    f = over(f, persp(card, 4 * (1 - p) + 1.0 * math.sin(t * 0.6)), 540, 780 + (1 - p) * 80 - 25 * ease(u / 8), p, shadow=0.85)
+    card = jcard('support', (62, 45, 495, 352), 700)
+    f = over(f, persp(card, 4 * (1 - p) + 1.0 * math.sin(t * 0.6)), 505, 790 + (1 - p) * 80 - 25 * ease(u / 8), p, shadow=0.85)
     if t >= tv - 0.3:
         q = eo((t - tv + 0.3) / 0.45)
-        cb = jcard('support', (62, 555, 495, 605), 820, border=RED)
-        f = over(f, cb, 540, 1205 + (1 - q) * 40, q, shadow=0.85)
+        cb = jcard('support', (62, 555, 495, 605), 700, border=RED)
+        f = over(f, cb, 505, 1175 + (1 - q) * 40, q, shadow=0.85)
     poses = [(T_SUP, 'doubt'), (wt('будемо') - 0.1, 'smug')]
-    f = hero(f, t, poses, 830, 540, T_SUP + 0.3, T_ATM, enter='right', focus=0.28, bottom=H + 40)
+    f = hero(f, t, poses, 770, 440, T_SUP + 0.3, T_ATM, enter='right', focus=0.28, bottom=H - 60)
     return f
 
 
@@ -742,10 +758,10 @@ def scene_atm(t):
     f = f * (1 - 0.6 * np.clip(1 - yy / 0.4, 0, 1)) + REDF * 0.10 * np.exp(-((yy - 0.62) / 0.1) ** 2)
     if lt < 0.4:
         f = f * ease(lt / 0.4)
-    f = hero(f, t, [(T_ATM, 'offended')], 540, 900, T_ATM, T_CTA + 0.01, enter='bottom', focus=0.27, dark=0.3, zoom=1.0 + 0.05 * ease(lt / 3), bottom=H + 10)
-    f = mask_reveal(f, T('СТАНЬ ЧАСТИНОЮ', 120, WHITE, tracking=8), 540, 280, t, T_ATM + 0.35, 0.7)
-    f = mask_reveal(f, T('НАШОЇ ІСТОРІЇ.', 140, RED, tracking=8), 540, 430, t, T_ATM + 0.95, 0.8)
-    f = title(f, pill('DISCORD ВІДКРИТО · ІГРОВІ СЕРВЕРИ В РОЗРОБЦІ', 22, (16, 18, 22, 190), (200, 205, 212), (255, 255, 255, 70)), 540, 560, t, T_ATM + 1.4, rise=8, shadow=0.3)
+    f = hero(f, t, [(T_ATM, 'offended')], 520, 840, T_ATM, T_CTA + 0.01, enter='bottom', focus=0.27, dark=0.3, zoom=1.0 + 0.05 * ease(lt / 3), bottom=H - 40)
+    f = mask_reveal(f, T('СТАНЬ ЧАСТИНОЮ', 104, WHITE, tracking=6), 540, 320, t, T_ATM + 0.35, 0.7)
+    f = mask_reveal(f, T('НАШОЇ ІСТОРІЇ.', 116, RED, tracking=6), 540, 455, t, T_ATM + 0.95, 0.8)
+    f = title(f, pill('DISCORD ВІДКРИТО · ІГРОВІ СЕРВЕРИ В РОЗРОБЦІ', 22, (16, 18, 22, 190), (200, 205, 212), (255, 255, 255, 70)), 540, 575, t, T_ATM + 1.4, rise=8, shadow=0.3)
     return f
 
 
@@ -756,31 +772,31 @@ def scene_cta(t):
     if lt < 0.25:
         f = f * ease(lt / 0.25) + 0.15 * (1 - ease(lt / 0.25))
     p = eob(lt / 0.5); bob = 6 * math.sin(t * 2.0)
-    f = glow_disc(f, 380, 205, 140, REDF, 0.16 * min(1, lt / 0.5)); f = glow_disc(f, 700, 205, 140, BLUF, 0.28 * min(1, lt / 0.5))
-    f = over(f, a_logo(170), 380, 205 + bob, min(1, lt / 0.2), scale=0.6 + 0.4 * p, shadow=0.7)
-    f = over(f, dc_badge(170), 700, 205 - bob, min(1, max(0, lt - 0.08) / 0.2), scale=0.6 + 0.4 * eob((lt - 0.08) / 0.5), shadow=0.7)
-    f = over(f, T('×', 64, SILVER, 'inter', 'Bold', 0), 540, 201, min(1, lt / 0.3) * 0.8)
-    f = title(f, T('ПРИЄДНУЙСЯ', 132, WHITE, tracking=8), 540, 390, t, T_CTA + 0.15, mode='rise')
-    f = title(f, metal_text('ДО DISCORD', 132, tracking=8, tint=(1.0, 0.35, 0.38)), 540, 530, t, T_CTA + 0.35, mode='slam')
+    f = glow_disc(f, 390, 290, 120, REDF, 0.16 * min(1, lt / 0.5)); f = glow_disc(f, 690, 290, 120, BLUF, 0.28 * min(1, lt / 0.5))
+    f = over(f, a_logo(150), 390, 290 + bob, min(1, lt / 0.2), scale=0.6 + 0.4 * p, shadow=0.7)
+    f = over(f, dc_badge(150), 690, 290 - bob, min(1, max(0, lt - 0.08) / 0.2), scale=0.6 + 0.4 * eob((lt - 0.08) / 0.5), shadow=0.7)
+    f = over(f, T('×', 56, SILVER, 'inter', 'Bold', 0), 540, 286, min(1, lt / 0.3) * 0.8)
+    f = title(f, T('ПРИЄДНУЙСЯ', 112, WHITE, tracking=6), 540, 450, t, T_CTA + 0.15, mode='rise')
+    f = title(f, metal_text('ДО DISCORD', 112, tracking=6, tint=(1.0, 0.35, 0.38)), 540, 575, t, T_CTA + 0.35, mode='slam')
     tp = wt('Посилання') - 0.05
     if t >= tp:
         q = eo((t - tp) / 0.45)
-        bio = crop_card('profile', (30, 578, 760, 826), 740, radius=26)
-        f = over(f, bio, 540, 760 + (1 - q) * 60, q, shadow=0.8)
+        bio = crop_card('profile', (30, 578, 760, 826), 680, radius=26)
+        f = over(f, bio, 520, 775 + (1 - q) * 60, q, shadow=0.8)
     ta = wt('описі') - 0.2
     if t >= ta:
         q = eo((t - ta) / 0.35)
-        f = over(f, pill('ПОСИЛАННЯ В ПРОФІЛІ', 48, RED + (255,), WHITE, None, 'oswald', 'Bold', 4, 36), 540, 945 + (1 - q) * 30, q, scale=0.85 + 0.15 * eob((t - ta) / 0.35), shadow=0.7)
-        f = arrow_down(f, 540, 1025, t, q)
+        f = over(f, pill('ПОСИЛАННЯ В ПРОФІЛІ', 42, RED + (255,), WHITE, None, 'oswald', 'Bold', 4, 32), 520, 945 + (1 - q) * 30, q, scale=0.85 + 0.15 * eob((t - ta) / 0.35), shadow=0.7)
+        f = arrow_down(f, 520, 1020, t, q)
     tl = VO_END + 0.1
-    f = title(f, T('AZOVSTAL DAYZ', 40, SILVER, 'inter', 'Bold', 16), 540, 1150, t, tl, rise=8, shadow=0.3)
+    f = title(f, T('AZOVSTAL DAYZ', 36, SILVER, 'inter', 'Bold', 14), 520, 1150, t, tl, rise=8, shadow=0.3)
     poses = [(T_CTA, 'laugh'), (wt('Побачимось') - 0.1, 'smug')]
-    f = hero(f, t, poses, 540, 700, T_CTA + 0.1, DUR + 1, enter='bottom', focus=0.27, bottom=H + 20)
+    f = hero(f, t, poses, 520, 600, T_CTA + 0.1, DUR + 1, enter='bottom', focus=0.27, bottom=H - 80)
     return f
 
 
 FN = {'hook': scene_hook, 'hear': scene_hear, 'open': scene_open, 'ui': scene_ui, 'role': scene_role, 'sup': scene_sup, 'atm': scene_atm, 'cta': scene_cta}
-CAPY = {'hook': 1640, 'hear': 1640, 'open': 1560, 'ui': 1330, 'role': 1300, 'sup': 1330, 'atm': 1640, 'cta': 1135}
+CAPY = {'hook': 1420, 'hear': 1420, 'open': 1400, 'ui': 1300, 'role': 1290, 'sup': 1310, 'atm': 1420, 'cta': 1150}
 
 acc(0.0, 'hookhit'); acc(wt('ексклюзивну') - 0.15, 'stamp'); acc(wt('відкриття') - 0.1, 'tick'); acc(wt('слухай') - 0.05, 'tick')
 acc(T_HEAR, 'whoosh'); acc(COMMENTS[0][0], 'notif'); acc(COMMENTS[1][0], 'notif'); acc(wt('просили') - 0.08, 'tick'); acc(wt('почули') - 0.08, 'hit')
@@ -797,6 +813,41 @@ acc(T_CTA, 'whoosh'); acc(T_CTA + 0.35, 'impact'); acc(wt('Посилання') 
 
 VIG = None
 GRAIN = None
+CAP_CX, CAP_W = 505, 760
+
+
+def captions(f, t, y):
+    for ch in CHUNKS:
+        a0, a1 = ch[0][0], ch[-1][1]
+        nxt = [c for c in CHUNKS if c[0][0] > a0]
+        end = min(a1 + 0.35, nxt[0][0][0]) if nxt else a1 + 0.35
+        if not (a0 - 0.05 <= t < end):
+            continue
+        ims = [R4.cap_word(w, False) for _, _, w in ch]
+        gap = 14
+        tot = sum(im.width for im in ims) + gap * (len(ims) - 1)
+        sc = min(0.86, CAP_W / tot)
+        p = R4.ease_out((t - a0 + 0.05) / 0.14)
+        sc *= 0.86 + 0.14 * p
+        x = CAP_CX - tot * sc / 2
+        for (wa, wb, w), im in zip(ch, ims):
+            ww = im.width * sc
+            cur = wa <= t < wb + 0.04
+            spoken = t >= wa
+            hot = w in HOT
+            if cur:
+                bx0, bx1 = int(x + 4 * sc), int(x + ww - 4 * sc)
+                by0, by1 = int(y - 50 * sc), int(y + 58 * sc)
+                kk = R4.ease_out((t - wa) / 0.08)
+                col = R4.CRIMSON if not hot else R4.STEEL
+                f[max(0, by0):by1, max(0, bx0):bx1] = f[max(0, by0):by1, max(0, bx0):bx1] * (1 - 0.92 * kk) + col * 0.92 * kk
+                img = R4.cap_word(w, False) if not hot else text_img(w.upper(), 'oswald', R4.CAP_SIZE, 'Bold', 2, (16, 17, 20), pad=10)
+                f = over(f, img, x + ww / 2, y, p, scale=sc * (1.0 + 0.06 * math.exp(-(t - wa) * 14)), shadow=0.0)
+            else:
+                img = R4.cap_word(w, hot and spoken)
+                f = over(f, img, x + ww / 2, y, p * (1.0 if spoken else 0.55), scale=sc, shadow=0.9)
+            x += ww + gap * sc
+    return f
 
 
 def frame(i):
@@ -811,7 +862,7 @@ def frame(i):
     name = [s for s in SCENES if s[1] <= t < s[2]][0][0]
     f = FN[name](t)
     f = f * VIG + BLACK * (1 - VIG) * 0.5
-    f = R4.captions(f, t, CAPY[name])
+    f = captions(f, t, CAPY[name])
     for tf, k in [(T_OPEN, 0.5), (T_ROLE + 0.25, 0.25), (T_CTA, 0.1), (T_HEAR, 0.08)]:
         if tf - 0.01 <= t < tf + 0.2:
             f = f + (1 - (t - tf) / 0.2) * k
@@ -845,7 +896,13 @@ if __name__ == '__main__':
     if sys.argv[1] == 'still':
         for ts in sys.argv[2:]:
             tt = float(ts)
-            Image.fromarray(frame(int(round(tt * FPS)))).save(f"{OUT}/still_{tt:05.2f}.jpg", quality=88)
+            im = Image.fromarray(frame(int(round(tt * FPS))))
+            if os.environ.get('GUIDE'):
+                d = ImageDraw.Draw(im, 'RGBA')
+                d.rectangle([0, 0, SL, H], fill=(0, 255, 0, 60)); d.rectangle([W - SL, 0, W, H], fill=(0, 255, 0, 60))
+                d.rectangle([0, 0, W, 230], fill=(0, 255, 0, 60)); d.rectangle([0, 1500, W, H], fill=(0, 255, 0, 60))
+                d.rectangle([SR_LOW + 20, Y_ICONS, W, 1500], fill=(255, 0, 255, 60))
+            im.save(f"{OUT}/still_{tt:05.2f}.jpg", quality=88)
     else:
         from multiprocessing import Pool
         NF = int(round(DUR * FPS))
