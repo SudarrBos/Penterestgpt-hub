@@ -7,7 +7,7 @@
 | RADIO_DRY_OPENAI_CEDAR.wav | «База, прийом! Контакт із зараженими… Їх стає більше. Потрібна підтримка!» — чистий запис | Speko → OpenAI gpt-4o-mini-tts, голос «Cedar» з інструкцією напруженої подачі |
 | RADIO_FX_OPENAI_CEDAR.wav | Те саме з радіо-обробкою: смуга 320–3200 Гц, сатурація, шум ефіру, клацання PTT, сигнал кінця передачі (синтезовано) | — |
 
-| RADIO_DRY/FX_ELEVENLABS_MYKOLA.wav | Рація, ElevenLabs eleven_v3, голос «Mykola — Earthy, Expressive» (нативний український), з тегами дихання/напруги | рекомендований: розпізнано дослівно |
+| RADIO_DRY/FX_ELEVENLABS_MYKOLA.wav | Рація, ElevenLabs eleven_v3, голос «Mykola — Earthy, Expressive» (нативний український), з тегами дихання/напруги | **ОБРАНО власником** → RADIO_FINAL.wav; розпізнано дослівно |
 | RADIO_DRY/FX_ELEVENLABS_CHERNENKO.wav | Рація, ElevenLabs eleven_v3, голос «Chernenko — Natural, Engaging» | розпізнано як «Контакти з…» — на слух перевірити |
 
 `07_EDIT_PROJECT/radio_fx.py` — скрипт радіо-обробки (можна застосувати до будь-якого нового дубля).
