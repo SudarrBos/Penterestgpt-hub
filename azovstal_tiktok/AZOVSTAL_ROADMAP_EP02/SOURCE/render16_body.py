@@ -179,7 +179,7 @@ def overline(txt, size=24, col=MUTED):
 
 
 # ================================================================== EP02: real-footage stage
-from shots16 import SHOTS, T_HB
+from shots16 import SHOTS, T_HB, T_LAUNCH
 EP2 = f"{WD}/ep02/shots"
 PW, PH = 920, 580
 PCY = 740
@@ -305,13 +305,16 @@ def sc_set(t):
 
 def sc_pz(t):
     f = footage(t)
-    f = soft(f, metal_text('PROJECT ZERO', 96, 'oswald', 'SemiBold', 12), 540, 1160, t, T_PZ + 0.35, T_FUT + 0.05, dur=0.5)
-    f = soft(f, T('IN DEVELOPMENT', 30, MUTED, 'inter', 'SemiBold', 14), 540, 1250, t, T_PZ + 0.7, T_FUT + 0.05, dur=0.45, rise=6)
+    f = soft(f, metal_text('PROJECT ZERO', 96, 'oswald', 'SemiBold', 12), 540, 1160, t, T_PZ + 0.35, T_LAUNCH + 0.1, dur=0.5)
+    f = soft(f, T('IN DEVELOPMENT', 30, MUTED, 'inter', 'SemiBold', 14), 540, 1250, t, T_PZ + 0.7, T_LAUNCH + 0.1, dur=0.45, rise=6)
+    tb = wt('перший') - 0.1
+    f = soft(f, T('ПЕРШИЙ ПОВНОЦІННИЙ', 50, COLD, 'oswald', 'Light', 14), 540, 1135, t, tb, T_FUT + 0.05, dur=0.5, rise=8)
+    f = soft(f, metal_text('БЕТА-ЗАПУСК', 104, 'oswald', 'SemiBold', 12), 540, 1225, t, tb + 0.25, T_FUT + 0.05, dur=0.55, blur0=10)
     return f
 
 
 PLAN = [('НОВИЙ ІНВЕНТАР', wt('інвентар') - 0.25), ('ІГРОВА КАРТА', wt('карта') - 0.25),
-        ('ІНТЕРФЕЙС ВИЖИВАННЯ', wt('виживання') - 0.4), ('ЕКРАН СМЕРТІ ТА ВІДРОДЖЕННЯ', wt('інші') - 0.2)]
+        ('ІНТЕРФЕЙС ВИЖИВАННЯ', wt('виживання') - 0.4), ('ЕКРАН СМЕРТІ ТА ВІДРОДЖЕННЯ', wt('екран') - 0.2)]
 
 
 def sc_fut(t):
@@ -379,7 +382,7 @@ CAPY = {k: 1385 for k in FN}
 # UI interaction moments seen in the recordings (source-time of b0a9) -> click sounds in the mix
 UI_SRC = []
 ACCENTS[:] = [(0.05, 'impact'), (T_MENU, 'whoosh'), (T_SET, 'whoosh'), (T_PZ, 'whoosh'), (T_FUT, 'whoosh'), (T_FIN + 0.3, 'logo'),
-              (T_PZ + 0.35, 'impact'), (VO_END + 0.1, 'final')] + [(a, 'title') for _, a, _ in ACCS] + [(a, 'soft') for _, a in PLAN] + \
+              (T_PZ + 0.35, 'impact'), (wt('перший') - 0.1, 'impact'), (VO_END + 0.1, 'final')] + [(a, 'title') for _, a, _ in ACCS] + [(a, 'soft') for _, a in PLAN] + \
              [(s['t0'], 'cut') for s in SHOTS if s['t0'] not in (0.0, T_MENU, T_SET, T_PZ, T_FUT, T_FIN)]
 
 
