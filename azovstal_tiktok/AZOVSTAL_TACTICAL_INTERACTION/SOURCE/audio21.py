@@ -66,8 +66,18 @@ def tick(f0=1800, d=0.12):
 def bolt(seed):  # mechanical click-clack (rifle bolt style)
     r = np.random.default_rng(seed); out = np.zeros(int(0.5 * SR))
 # ---------------- GAME AUDIO (original door / footsteps / ambience)
-raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{W}/ep06/src.mp4", "-vn", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+# voices removed with Demucs (vocals stem discarded); then only door moments are kept
+raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{W}/sep/out/htdemucs/src/no_vocals.wav", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
 G = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float64)
+DOORS = [(15.6, 16.9), (20.5, 21.4), (21.7, 22.9), (27.3, 28.4), (32.2, 33.6), (38.3, 39.9), (43.2, 43.8), (45.2, 46.0), (47.1, 48.0),
+         (50.6, 51.4), (66.3, 67.0), (68.5, 69.0), (69.3, 70.0), (71.1, 71.6), (81.5, 82.2), (83.9, 84.5), (86.9, 88.1)]
+gate = np.zeros(G.shape[1])
+for a_, b_ in DOORS:
+    i0, i1 = int(a_ * SR), min(G.shape[1], int(b_ * SR))
+    g_ = np.ones(i1 - i0); fi_, fo_ = int(0.04 * SR), int(0.18 * SR)
+    g_[:fi_] = np.linspace(0, 1, fi_); g_[-fo_:] = np.minimum(g_[-fo_:], np.linspace(1, 0, fo_))
+    gate[i0:i1] = np.maximum(gate[i0:i1], g_)
+G = G * gate
 game = np.zeros((2, N))
 SH = RR.SHOTS
 for k, s in enumerate(SH):
@@ -139,10 +149,11 @@ def rms(z): return np.sqrt((z ** 2).mean())
 vo *= 0.12 / rms(vm[act]); vr = rms(vo[0][act])
 venv = np.clip(signal.lfilter([1 - 0.9995], [1, -0.9995], (np.abs(vm) > 0.004).astype(float)) * 4, 0, 1)
 mus *= (vr * 10 ** (-14 / 20)) / rms(mus)
-game *= (vr * 10 ** (-9 / 20)) / rms(game[:, :int(T_FIN * SR)])
+ga = np.abs(game[0]) > 1e-4
+game *= (vr * 10 ** (-8 / 20)) / rms(game[0][ga])
 sfx *= (vr * 10 ** (-13 / 20)) / rms(sfx)
-mix = mus * (1 - 0.45 * venv) + game * (1 - 0.3 * venv) + sfx + vo
-print("music vs voice dB", 20 * np.log10(rms((mus * (1 - 0.45 * venv))[0][act]) / vr), "game vs voice dB", 20 * np.log10(rms((game * (1 - 0.3 * venv))[0][act]) / vr))
+mix = mus * (1 - 0.45 * venv) + game * (1 - 0.15 * venv) + sfx + vo
+print("music vs voice dB", 20 * np.log10(rms((mus * (1 - 0.45 * venv))[0][act]) / vr), "game vs voice dB", 20 * np.log10(rms((game * (1 - 0.15 * venv))[0][act]) / vr))
 mix = np.tanh(mix * 1.15) / 1.15
 mix /= np.max(np.abs(mix)) * 1.12
 os.makedirs(f"{W}/audio21", exist_ok=True)
