@@ -1,0 +1,20 @@
+import sys; sys.argv = ['x', 'none']
+exec(open('src/render19.py').read().split("if __name__ == '__main__':")[0])
+f = base(1.0, warm=0.25)
+f = leak(f, 0.2, 0.5)
+for sp in _SPR[:46]:
+    f = over(f, _spr_img(sp), sp['x'], sp['y'] - 40, 0.32)
+yy = np.arange(H, dtype=np.float32)[:, None, None]
+f = f * (1 - 0.6 * np.exp(-((yy - 1150) / 260) ** 2))
+f = over(f, IC.pin(190, (200, 204, 210, 255), 'GPS'), 540, 720, 1.0, shadow=0.8)
+f = over(f, IC.cross(260), 540, 720, 1.0)
+f = over(f, logo_frame(130, None), 540, 330, 1.0, shadow=0.6)
+f = over(f, T('AZOVSTAL DAYZ  ·  UKRAINIAN VANILLA+', 28, AMBER, 'inter', 'Bold', 8), 540, 440, 1.0, shadow=0.8)
+f = over(f, sweep_img(big('ІДЕАЛЬНИЙ', 160, 'SemiBold', 10), 0.45), 540, 1060, 1.0, shadow=0.85)
+f = over(f, big('СЕРВЕР DAYZ?', 124, 'SemiBold', 10), 540, 1215, 1.0, shadow=0.85)
+f = hline(f, 540, 1305, 180, 1.0, ORANGE, 5)
+f = over(f, T('СОТНІ МОДІВ ЧИ СЕНС?', 48, WHITE, 'oswald', 'Light', 10), 540, 1385, 1.0, shadow=0.8)
+f = over(f, status_img('СЕРВЕР У РОЗРОБЦІ'), 540, 1500, 1.0, shadow=0.5)
+f = f * cache('v', lambda: np.clip(1 - 0.55 * np.clip(np.sqrt(((np.mgrid[0:H, 0:W][1] - W / 2) / (W * .62)) ** 2 + ((np.mgrid[0:H, 0:W][0] - H / 2) / (H * .62)) ** 2) - 0.45, 0, 1) ** 1.5, 0, 1)[..., None])
+Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8)).save(f"{OUT}/COVER.png")
+print('ok')
