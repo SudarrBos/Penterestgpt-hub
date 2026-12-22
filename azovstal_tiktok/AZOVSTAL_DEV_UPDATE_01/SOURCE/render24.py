@@ -241,7 +241,8 @@ def fitw(im, maxw=900):
 
 # captions (word-synced, gold accents)
 ACC = {'AZOVSTAL.', 'зброю.', 'Peek', 'Door', 'привідчинити', 'засідки.'}
-def captions(f, t, groups, y=1430):
+PARTIAL = os.environ.get('PARTIAL') == '1'   # partial-voice version: door scene has no VO, text shown fully lit
+def captions(f, t, groups, y=1430, static=False):
     fnt = font('inter', 44, 'Bold')
     for gi, g in enumerate(groups):
         a, b = g[0][1] - 0.1, g[-1][2] + 0.35
@@ -254,7 +255,7 @@ def captions(f, t, groups, y=1430):
         im = Image.new('RGBA', (int(tw + 60), 90), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         x = 30
         for w, wa, wb in g:
-            on = t >= wa - 0.03
+            on = static or t >= wa - 0.03
             col = (GOLD if w in ACC else WHITE) if on else (96, 98, 104)
             d.text((x, 18), w, font=fnt, fill=col + (255,)); x += fnt.getlength(w) + sp
         f = over(f, fitw(im, 960), W / 2, y, op, shadow=0.8)
@@ -301,7 +302,7 @@ def sc_door(t):
     ts = 13.05 + u * 0.98                          # one continuous real take: raise rifle -> open door -> enter
     f = footage(f, ts, op, 880, 1.0 + 0.04 * u / 4.4, 660, rise=(1 - eo(u / 0.5)) * 30)
     f = kin(f, plain('ТАКТИЧНА ВЗАЄМОДІЯ', 34, GOLD, 800, 4), W / 2, 400, t, T_DOOR + 0.1, T_PEEK - 0.3, rise=14)
-    f = captions(f, t, GR_DOOR)
+    f = captions(f, t, GR_DOOR, static=PARTIAL)
     return f
 
 

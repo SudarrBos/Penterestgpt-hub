@@ -7,6 +7,8 @@
 |---|---|
 | `AZOVSTAL_DEV_UPDATE_01.mp4` | фінальна версія з озвученням (Chernenko, ElevenLabs через Speko) |
 | `AZOVSTAL_DEV_UPDATE_01_NO_VOICE.mp4` | та сама версія без озвучення (музика + звукові акценти + звук дверей) |
+| `AZOVSTAL_DEV_UPDATE_01_PARTIAL_VOICE.mp4` | голос лише на вступі, Peek Door і фіналі; сцени з дверима та Location HUD без голосу (реальний звук дверей, музика, текст на екрані) |
+| `SUBTITLES_PARTIAL_VOICE.srt` | субтитри до версії з частковим озвученням |
 | `COVER.png` | обкладинка TikTok |
 | `SUBTITLES.srt` | субтитри (українською) |
 | `TIKTOK_DESCRIPTION_UA.txt` | опис і хештеги |

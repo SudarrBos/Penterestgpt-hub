@@ -104,9 +104,16 @@ sr_, v = wavfile.read(f"{W}/ep09/voice.wav")
 v = v.astype(np.float32) / (32768 if v.dtype == np.int16 else 1)
 if sr_ != SR: v = signal.resample_poly(v, SR, sr_)
 vv = np.zeros(N); L = min(N, len(v)); vv[:L] = v[:L]
+if os.environ.get('PARTIAL') == '1':
+    # partial voiceover: keep intro, Peek Door and finale; door scene and Location HUD without voice
+    m_ = np.ones(N)
+    for a_, b_ in ((6.3, 10.7), (17.7, 26.1)):
+        i_, j_ = int(a_ * SR), int(b_ * SR); m_[i_:j_] = 0
+    m_ = np.convolve(m_, np.ones(int(0.05 * SR)) / int(0.05 * SR), 'same')
+    vv = vv * m_
 venv = np.convolve(lp(np.abs(vv), 6), np.ones(int(0.25 * SR)) / int(0.25 * SR), 'same')
 duck = np.clip(venv / (np.max(venv) * 0.25), 0, 1)
-for name, withv in (('mix', True), ('mix_novo', False)):
+for name, withv in ((('mix_partial', True),) if os.environ.get('PARTIAL') == '1' else (('mix', True), ('mix_novo', False))):
     d = duck if withv else np.zeros(N)
     bed = music * 0.20 * (1 - 0.72 * d) + fx * 0.42 * (1 - 0.4 * d) + gm * 0.55
     out = (np.stack([vv, vv]) if withv else 0) + bed
@@ -115,6 +122,6 @@ for name, withv in (('mix', True), ('mix_novo', False)):
     print(name, 'pre', np.max(np.abs(out)))
     out = out * 0.89 / np.max(np.abs(out))
     wavfile.write(f"{W}/ep09/{name}.wav", SR, (out.T * 32767).astype(np.int16))
-    if withv:
+    if withv and name == 'mix':
         bedn = bed * 0.89 / np.max(np.abs(np.tanh((np.stack([vv, vv]) + bed) * 0.9) / 0.9))
         wavfile.write(f"{W}/ep09/bed_ref.wav", SR, (np.clip(bedn, -1, 1).T * 32767).astype(np.int16))
