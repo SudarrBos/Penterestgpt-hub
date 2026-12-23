@@ -48,7 +48,7 @@ for k, (i, c, a, b) in enumerate(SEG):
     prev = SEG[k - 1] if k and SEG[k - 1][1] == c else None
     nxt = SEG[k + 1] if k + 1 < len(SEG) and SEG[k + 1][1] == c else None
     s = best(prev[3] - 120, a + 120) if prev else best(0, a)
-    t = best(b - 120, nxt[2] + 120) if nxt else n
+    t = best(b - 120, nxt[2] + 120) if nxt else min(n, best(b + 60, b + 650))
     cuts[i] = (s, t)
 def segment(i, c):
     s, t = cuts[i]; seg = CL[c][s:t].copy(); e = env(seg); thr = 0.03 * e.max()
