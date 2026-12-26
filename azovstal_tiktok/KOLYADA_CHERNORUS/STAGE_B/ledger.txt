@@ -3,3 +3,5 @@ Round 1: K1,K2,K3,K4 x2 = 8 cr
 Round 2 rework: K2b (ref K1_1), K3b (ref K4_2) x2 = 4 cr
 Total 12 of 12. Balance 206 -> 194
 Recommended: K1_1, K2b_1, K3b_1, K4_2
+Stage C (kling-video-v4_5_preview 480p 5s, 20 cr each): C1 AWIN4XPb, C2 ATTeOouc, C3 AWSCSwso, C4 Aa1hsBbj = 80 cr. Balance 194 -> 114.
+Drafts can be upscaled to 1080p via draft_to_final_video until 2027-01-09 (price unknown).
