@@ -1,0 +1,5 @@
+Stage B (kling-image-v3_0 1k 9:16, i2i with refs A3b_car_1, A1_chort_1, A2c_koza_1)
+Round 1: K1,K2,K3,K4 x2 = 8 cr
+Round 2 rework: K2b (ref K1_1), K3b (ref K4_2) x2 = 4 cr
+Total 12 of 12. Balance 206 -> 194
+Recommended: K1_1, K2b_1, K3b_1, K4_2
