@@ -5,3 +5,5 @@ A3 car x2: 2 cr AfSVVDUC
 Total 6 of 16. Balance 218 -> 212
 Rework: A2b koza x2 (i2i) 2 cr AaJ59_0f; A3b car x2 2 cr AWoG0crw
 Total stage A: 10 of 16. Balance 208
+Goat v3 (i2i from chort_1) 2 cr AVGGjLWh. Total stage A: 12 of 16. Balance 206
+A2c_koza_1 clean file is on s16-kling host (not yet allowed); sheet uses watermarked preview.
